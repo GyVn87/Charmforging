@@ -1,4 +1,5 @@
 ﻿using Charmforging.CustomCharms;
+using Charmforging.ItemChanger;
 using Modding;
 using SFCore;
 using System.Collections.Generic;
@@ -12,32 +13,36 @@ namespace Charmforging {
     public class Charmforging : Mod, ITogglableMod, ILocalSettings<CharmSettings> {
 		public static Charmforging? LoadedInstance { get; set; }
 		public override string GetVersion() => Assembly.GetExecutingAssembly().GetName().Version.ToString();
-        public CharmSettings LocalCharmSettings = new();
-        public Dictionary<string, EasyCharm> CustomCharms = new() {
-            {"Broadnail", new Broadnail()},
-            {"Warrior's Insignia", new Warriors_Insignia()}
+        private CharmSettings LocalCharmSettings = new();
+        private readonly Dictionary<string, BaseCustomCharm> MyCustomCharms = new() {
+            {nameof(Broadnail), new Broadnail()},
+            {nameof(Warriors_Insignia), new Warriors_Insignia()}
         };
 
         public override void Initialize() {
 			if (Charmforging.LoadedInstance != null) return;
             Charmforging.LoadedInstance = this;
 
-            Broadnail.Load();
-            Warriors_Insignia.Load();
+            foreach (BaseCustomCharm charm in MyCustomCharms.Values)
+                charm.Load();
+
+            ItemChangerManager.Load();
         }
 
         public void Unload() {
             Charmforging.LoadedInstance = null;
 
-            Broadnail.Unload();
-            Warriors_Insignia.Unload();
+            foreach (BaseCustomCharm charm in MyCustomCharms.Values)
+                charm.Unload();
+
+            ItemChangerManager.Unload();
         }
 
         public void OnLoadLocal(CharmSettings s) {
             LocalCharmSettings = s;
             if (LocalCharmSettings.Settings != null) {
                 foreach (var kvp in LocalCharmSettings.Settings) {
-                    if (CustomCharms.TryGetValue(kvp.Key, out EasyCharm m))
+                    if (MyCustomCharms.TryGetValue(kvp.Key, out BaseCustomCharm m))
                         m.RestoreCharmState(kvp.Value);
                 }
             }
@@ -45,7 +50,7 @@ namespace Charmforging {
 
         public CharmSettings OnSaveLocal() {
             LocalCharmSettings.Settings = new Dictionary<string, EasyCharmState>();
-            foreach (var kvp in CustomCharms)
+            foreach (var kvp in MyCustomCharms)
                 LocalCharmSettings.Settings[kvp.Key] = kvp.Value.GetCharmState();
             return LocalCharmSettings;
         }
