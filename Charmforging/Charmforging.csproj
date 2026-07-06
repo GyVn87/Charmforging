@@ -19,7 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Assets\Broadnail.png" />
+    <EmbeddedResource Include="Assets\broadnail.png" />
+    <EmbeddedResource Include="Assets\warriors_insignia.png" />
   </ItemGroup>
 
 </Project>

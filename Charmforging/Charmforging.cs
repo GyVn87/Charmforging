@@ -14,7 +14,8 @@ namespace Charmforging {
 		public override string GetVersion() => Assembly.GetExecutingAssembly().GetName().Version.ToString();
         public CharmSettings LocalCharmSettings = new();
         public Dictionary<string, EasyCharm> CustomCharms = new() {
-            {"Broadnail", new Broadnail()}
+            {"Broadnail", new Broadnail()},
+            {"Warrior's Insignia", new Warriors_Insignia()}
         };
 
         public override void Initialize() {
@@ -22,12 +23,14 @@ namespace Charmforging {
             Charmforging.LoadedInstance = this;
 
             Broadnail.Load();
+            Warriors_Insignia.Load();
         }
 
         public void Unload() {
             Charmforging.LoadedInstance = null;
 
             Broadnail.Unload();
+            Warriors_Insignia.Unload();
         }
 
         public void OnLoadLocal(CharmSettings s) {

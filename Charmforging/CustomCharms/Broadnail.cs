@@ -7,18 +7,20 @@ using UnityEngine;
 
 namespace Charmforging.CustomCharms {
     internal class Broadnail : EasyCharm {
-        private static readonly float widthRangeBuff = 1.3f;
+        private static readonly float widthRangeMultiplier = 2f;
+        private static readonly float lengthRangeMultiplier = 1f;
 
         private static readonly FieldInfo slashAngle = typeof(NailSlash).GetField("slashAngle", BindingFlags.Instance | BindingFlags.NonPublic);
 
         internal static Broadnail? Instance { get; set; }
         protected override int GetCharmCost() => 2;
-        protected override string GetDescription() => "Increases Nail width by 30%";
+        protected override string GetDescription() => "Increases Nail width by 100%";
         protected override string GetName() => "Broadnail";
-        protected override Sprite? GetSpriteInternal() => Utilities.Helpers.LoadSprite("Broadnail");
+        protected override Sprite? GetSpriteInternal() => Utilities.Helpers.LoadSprite("broadnail");
 
         public Broadnail() {
             Instance = this;
+            Instance.GotCharm = true; // debug
         }
 
         internal static void Load() {
@@ -54,10 +56,14 @@ namespace Charmforging.CustomCharms {
             if (Instance!.IsEquipped) {
                 Vector3 localScale = nailSlash.transform.localScale;
                 float angle = (float)slashAngle.GetValue(nailSlash);
-                if (angle == 90f || angle == 270f)
-                    localScale.x *= widthRangeBuff;
-                else
-                    localScale.y *= widthRangeBuff;
+                if (angle == 90f || angle == 270f) {
+                    localScale.x *= widthRangeMultiplier;
+                    localScale.y *= lengthRangeMultiplier;
+                }
+                else {
+                    localScale.y *= widthRangeMultiplier;
+                    localScale.x *= lengthRangeMultiplier;
+                }
                 nailSlash.transform.localScale = localScale;
             }
         }
