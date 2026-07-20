@@ -5,19 +5,20 @@ using System.Reflection;
 using UnityEngine;
 
 namespace Charmforging.CustomCharms {
-    internal class Warriors_Insignia : CustomCharm<Warriors_Insignia> {
+    internal class Warriors_Insignia : BaseCustomCharm {
         private static readonly float widthRangeMultiplier = 0.5f;
         private static readonly float lengthRangeMultiplier = 1.5f;
 
         private static readonly FieldInfo slashAngle = typeof(NailSlash).GetField("slashAngle", BindingFlags.Instance | BindingFlags.NonPublic);
-
+        public static Warriors_Insignia? Instance { get; private set; }
         protected override int GetCharmCost() => 3;
         protected override string GetDescription() => "Increases Nail range by 50%, decreases Nail width by 50%";
         protected override string GetName() => "Warrior's Insignia";
         protected override Sprite? GetSpriteInternal() => Utilities.Helpers.LoadSprite("warriors_insignia");
 
-        public Warriors_Insignia() { 
-            Instance.GotCharm = true; // debug
+        public Warriors_Insignia() {
+            Instance = this;
+            this.GotCharm = true; // debug
         }
 
         internal override void Load() {
@@ -39,7 +40,7 @@ namespace Charmforging.CustomCharms {
             */
 
             if (cursor.TryGotoNext(
-                MoveType.Before,
+                MoveType.AfterLabel,
                 i => i.MatchLdarg(0),
                 i => i.MatchLdfld<NailSlash>("fury"),
                 i => i.MatchBrfalse(out _)
@@ -50,7 +51,7 @@ namespace Charmforging.CustomCharms {
         }
 
         private static void WarriorNailRangeBuff(NailSlash nailSlash) {
-            if (Instance.IsEquipped) {
+            if (Instance!.IsEquipped) {
                 Vector3 localScale = nailSlash.transform.localScale;
                 float angle = (float)slashAngle.GetValue(nailSlash);
                 if (angle == 90f || angle == 270f) {

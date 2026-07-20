@@ -5,19 +5,20 @@ using System.Reflection;
 using UnityEngine;
 
 namespace Charmforging.CustomCharms {
-    internal class Broadnail : CustomCharm<Broadnail> {
+    internal class Broadnail : BaseCustomCharm {
         private static readonly float widthRangeMultiplier = 2f;
         private static readonly float lengthRangeMultiplier = 1f;
 
         private static readonly FieldInfo slashAngle = typeof(NailSlash).GetField("slashAngle", BindingFlags.Instance | BindingFlags.NonPublic);
-
+        public static Broadnail? Instance { get; private set; }
         protected override int GetCharmCost() => 2;
         protected override string GetDescription() => "Increases Nail width by 100%";
         protected override string GetName() => "Broadnail";
         protected override Sprite? GetSpriteInternal() => Utilities.Helpers.LoadSprite("broadnail");
 
         public Broadnail() {
-            Instance.GotCharm = true; // debug
+            Instance = this;
+            this.GotCharm = true; // debug
         }
 
         internal override void Load() {
@@ -39,7 +40,7 @@ namespace Charmforging.CustomCharms {
             */
 
             if (cursor.TryGotoNext(
-                MoveType.Before,
+                MoveType.AfterLabel,
                 i => i.MatchLdarg(0),
                 i => i.MatchLdfld<NailSlash>("fury"),
                 i => i.MatchBrfalse(out _)
@@ -50,7 +51,7 @@ namespace Charmforging.CustomCharms {
         }
 
         private static void BroadnailRangeBuff(NailSlash nailSlash) {
-            if (Instance.IsEquipped) {
+            if (Instance!.IsEquipped) {
                 Vector3 localScale = nailSlash.transform.localScale;
                 float angle = (float)slashAngle.GetValue(nailSlash);
                 if (angle == 90f || angle == 270f) {
