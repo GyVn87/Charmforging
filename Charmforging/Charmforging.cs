@@ -14,15 +14,15 @@ namespace Charmforging {
 		public static Charmforging? LoadedInstance { get; set; }
 		public override string GetVersion() => Assembly.GetExecutingAssembly().GetName().Version.ToString();
         private CharmSettings LocalCharmSettings = new();
-        private readonly Dictionary<string, BaseCustomCharm> MyCustomCharms = new();
+        private readonly Dictionary<string, BaseCustomCharm> MyCustomCharms = new(){
+            {nameof(Broadnail), new Broadnail()},
+            {nameof(Warriors_Insignia), new Warriors_Insignia()},
+            {nameof(Starlight_Capsule), new Starlight_Capsule()}
+        };
 
         public override void Initialize() {
 			if (Charmforging.LoadedInstance != null) return;
             Charmforging.LoadedInstance = this;
-
-            // debug
-            MyCustomCharms.Add(nameof(Broadnail), new Broadnail());
-            MyCustomCharms.Add(nameof(Warriors_Insignia), new Warriors_Insignia());
 
             foreach (BaseCustomCharm charm in MyCustomCharms.Values)
                 charm.Load();

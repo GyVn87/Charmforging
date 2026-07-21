@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\broadnail.png" />
+    <EmbeddedResource Include="Assets\starlight_capsule.png" />
     <EmbeddedResource Include="Assets\warriors_insignia.png" />
   </ItemGroup>
 
